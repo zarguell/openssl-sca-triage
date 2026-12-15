@@ -18,6 +18,7 @@ optional and only used for call-site xrefs.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -25,9 +26,9 @@ import shutil
 import struct
 import subprocess
 import sys
-import hashlib
 from dataclasses import dataclass, field
 from pathlib import Path
+
 TOOL_VERSION = "1.1.0"
 DEFAULT_PROFILES = Path(__file__).resolve().parent / "profiles"
 
@@ -264,7 +265,12 @@ def read_dynamic_symbols(path: Path) -> tuple[str | None, dict[str, dict[str, li
             if len(parts) >= 2 and parts[-2] in ("U", "undefined"):
                 imports.append(parts[-1].split("@")[0])
         if kind == "elf":
-            out2 = subprocess.run([nm, "-D", "--defined-only", str(path)], capture_output=True, text=True, timeout=60).stdout
+            out2 = subprocess.run(
+                [nm, "-D", "--defined-only", str(path)],
+                capture_output=True,
+                text=True,
+                timeout=60,
+            ).stdout
             for line in out2.splitlines():
                 parts = line.split()
                 if parts:
@@ -740,7 +746,10 @@ def analyze(
                 verdict = "NOT_PRESENT"
 
         evidence: list[str] = []
-        evidence.append(f"OpenSSL library under test: `{lib.name}` ({lib.sha256[:16]}…), version string: `{lib_version or 'unknown'}`")
+        evidence.append(
+            f"OpenSSL library under test: `{lib.name}` ({lib.sha256[:16]}…), "
+            f"version string: `{lib_version or 'unknown'}`"
+        )
         if lib_fixed is not None:
             evidence.append(
                 f"Bundled OpenSSL {lib_version} vs fixed version for branch {version_branch} ({effective_fixed}): "
@@ -849,7 +858,8 @@ def render_markdown(
         else:
             fixed_cell = "n/a"
         lines.append(
-            f"| {f.cve_id} | {f.severity} | {f.library_version or 'n/a'} | {fixed_cell} | {exp} | {imp} | `{f.verdict}` |"
+            f"| {f.cve_id} | {f.severity} | {f.library_version or 'n/a'} | {fixed_cell} | "
+            f"{exp} | {imp} | `{f.verdict}` |"
         )
     lines.append("")
     lines.append("## Binaries")
