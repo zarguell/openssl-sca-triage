@@ -1,0 +1,18 @@
+[project]
+name = "openssl-sca-triage"
+version = "1.1.0"
+description = "Evidence-based triage for OpenSSL SCA findings: exports vs consumer imports vs libssl internal call sites."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+
+[project.scripts]
+openssl-sca-triage = "openssl_sca_triage:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
