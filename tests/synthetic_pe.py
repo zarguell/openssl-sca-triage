@@ -72,8 +72,10 @@ def build_pe(
         for idx, sym in enumerate(syms):
             hn = struct.pack("<H", idx) + sym.encode("ascii") + b"\0"
             thunk_rvas.append(rdata.add(hn, align=2))
-        ilt_rva = rdata.add(b"".join(struct.pack("<Q" if is64 else "<I", t) for t in thunk_rvas) + b"\0" * step, align=8 if is64 else 4)
-        iat_rva = rdata.add(b"".join(struct.pack("<Q" if is64 else "<I", t) for t in thunk_rvas) + b"\0" * step, align=8 if is64 else 4)
+        fmt = "<Q" if is64 else "<I"
+        table = b"".join(struct.pack(fmt, t) for t in thunk_rvas) + b"\0" * step
+        ilt_rva = rdata.add(table, align=8 if is64 else 4)
+        iat_rva = rdata.add(table, align=8 if is64 else 4)
         descriptors.append((ilt_rva, name_rva, iat_rva))
     rdata.align(4)
     import_dir_rva = rdata.off

@@ -29,8 +29,9 @@ TOOL = REPO / "openssl_sca_triage.py"
 sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(HERE))
 
-import openssl_sca_triage as tool  # noqa: E402
 from synthetic_pe import build_pe  # noqa: E402
+
+import openssl_sca_triage as tool  # noqa: E402
 
 try:
     import pytest
@@ -216,7 +217,12 @@ def test_cms_consumer_import_is_reported(tmp_path: Path):
 
 
 def test_internal_callsite_without_objdump_data(tmp_path: Path):
-    build_pe(tmp_path / "libcrypto-3-x64.dll", arch="x64", exports=["EVP_Cipher"], strings=["OpenSSL 3.5.10 1 Dec 2026"])
+    build_pe(
+        tmp_path / "libcrypto-3-x64.dll",
+        arch="x64",
+        exports=["EVP_Cipher"],
+        strings=["OpenSSL 3.5.10 1 Dec 2026"],
+    )
     build_pe(
         tmp_path / "libssl-3-x64.dll",
         arch="x64",
@@ -375,7 +381,12 @@ if __name__ == "__main__":
         print(f"PASS {fn.__name__}")
     skipped = 0
     for fn in integration:
-        if not PSQLODBC_X64.exists() or (fn is test_psqlodbc_18_00_0009_x86 and not PSQLODBC_X86.exists()) or (fn is test_postgresql_18_0_windows_x64 and not PG18.exists()):
+        missing = not PSQLODBC_X64.exists()
+        if fn is test_psqlodbc_18_00_0009_x86 and not PSQLODBC_X86.exists():
+            missing = True
+        if fn is test_postgresql_18_0_windows_x64 and not PG18.exists():
+            missing = True
+        if missing:
             print(f"SKIP {fn.__name__} (fixtures missing)")
             skipped += 1
             continue
